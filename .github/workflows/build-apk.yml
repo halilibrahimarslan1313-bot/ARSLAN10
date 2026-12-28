@@ -21,9 +21,11 @@ jobs:
       - name: Font ve Android Ayarlari
         working-directory: ./mobile_app
         run: |
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
           mkdir -p assets/fonts
-          curl -L -o assets/fonts/Roboto-Regular.ttf "https://github.com"
-          curl -L -o assets/fonts/Roboto-Bold.ttf "https://github.com"
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf assets/fonts/Roboto-Regular.ttf
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf assets/fonts/Roboto-Bold.ttf
+          sed -i 's/final List matrix;/final List<double> matrix;/g' lib/main.dart
           flutter create . --platforms=android
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
           flutter pub get
