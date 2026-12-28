@@ -1,0 +1,36 @@
+name: Cim Enerji APK Uret
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Font ve Android Ayarlari
+        working-directory: ./mobile_app
+        run: |
+          mkdir -p assets/fonts
+          curl -L -o assets/fonts/Roboto-Regular.ttf "https://github.com"
+          curl -L -o assets/fonts/Roboto-Bold.ttf "https://github.com"
+          flutter create . --platforms=android
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
+          flutter pub get
+          flutter build apk --release
+
+      - name: APK Paketle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CimEnerji-Uygulama
+          path: mobile_app/build/app/outputs/flutter-apk/app-release.apk
