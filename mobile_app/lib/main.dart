@@ -32,20 +32,18 @@ class AnaEkran extends StatefulWidget {
 }
 
 class _AnaEkranState extends State<AnaEkran> {
-  int _aktifSekme = 0; // 0: Harita, 1: Kontrol, 2: Bağlantı
+  int _aktifSekme = 0;
   GesProje? _proje;
   WebSocketChannel? _channel;
   bool _bagli = false;
 
-  // Robot Başlangıç ve Hareket Konumu
   int _seciliMasa = 1;
   int _seciliSira = 1;
-  int _aktifPanelIndex = 0; // 0 tabanlı indeks
-  int _yon = 1; // 1: Sağa doğru (+1), -1: Sola doğru (-1)
+  int _aktifPanelIndex = 0;
+  int _yon = 1;
   int _toplamTaranan = 0;
   int _sonGelenPanelSayaci = 0;
 
-  // Anlık Termal Görüntü
   ThermalPacket? _sonPaket;
 
   @override
@@ -61,7 +59,6 @@ class _AnaEkranState extends State<AnaEkran> {
     });
   }
 
-  // Telefondan/Tabletten Proje Dosyası Yükle
   Future<void> _dosyaYukle() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -79,7 +76,6 @@ class _AnaEkranState extends State<AnaEkran> {
     }
   }
 
-  // ESP32 WebSocket Bağlantısı
   void _robotaBaglan() {
     try {
       _channel = WebSocketChannel.connect(Uri.parse('ws://192.168.4.1:81'));
@@ -98,34 +94,29 @@ class _AnaEkranState extends State<AnaEkran> {
     }
   }
 
-  // ESP32'den Gelen Sensör ve Termal Veriyi Haritaya İşleme
   void _robotVerisiniIsle(ThermalPacket pkt) {
     if (_proje == null) return;
     setState(() {
       _sonPaket = pkt;
 
-      // 1. Lazer Sensör yeni panel saydığında imleci seçilen yönde ilerlet
       if (pkt.totalPanels > _sonGelenPanelSayaci) {
         _sonGelenPanelSayaci = pkt.totalPanels;
         _toplamTaranan++;
         _aktifPanelIndex += _yon;
       }
 
-      // Aktif sıradaki paneli bul ve durumunu güncelle
       final masa = _proje!.masalar.firstWhere((m) => m.masaNo == _seciliMasa);
       final sira = masa.siralar.firstWhere((s) => s.siraNo == _seciliSira);
 
       if (_aktifPanelIndex >= 0 && _aktifPanelIndex < sira.paneller.length) {
         final panel = sira.paneller[_aktifPanelIndex];
         if (pkt.status == 1) {
-          // Hotspot algılandı -> Sadece bu panel Kırmızı olur
           panel.durum = PanelStatus.ariza;
           panel.olculenMaxSicaklik = pkt.maxTemp;
           panel.termalMatris = pkt.thermalMatrix;
           panel.hotspotX = pkt.hotspotX;
           panel.hotspotY = pkt.hotspotY;
         } else if (panel.durum != PanelStatus.ariza) {
-          // Hotspot yoksa -> Yeşil olur
           panel.durum = PanelStatus.saglam;
           panel.olculenMaxSicaklik = pkt.maxTemp;
         }
@@ -133,7 +124,6 @@ class _AnaEkranState extends State<AnaEkran> {
     });
   }
 
-  // Günlük Verileri Sıfırla (Onayla / Reddet Penceresi)
   void _gunlukVerileriSifirlaOnay() {
     showDialog(
       context: context,
@@ -142,7 +132,7 @@ class _AnaEkranState extends State<AnaEkran> {
         content: const Text("Tüm taranan panel kayıtları ve robot sayacı sıfırlanacak. Onaylıyor musunuz?"),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx), // Reddet -> Devam et
+            onPressed: () => Navigator.pop(ctx),
             child: const Text("Reddet", style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
@@ -173,7 +163,6 @@ class _AnaEkranState extends State<AnaEkran> {
     );
   }
 
-  // Gün Sonu PDF Tarih Giriş Penceresi
   void _pdfTarihSorVeOlustur() {
     final tarihCtrl = TextEditingController(text: "28.12.2026");
     showDialog(
@@ -211,7 +200,6 @@ class _AnaEkranState extends State<AnaEkran> {
     );
   }
 
-  // Tıklanan Arızalı Panelin Termal Fotoğrafını ve Sıcaklığını Göster
   void _panelDetayGoster(PanelItem panel) {
     showDialog(
       context: context,
@@ -269,11 +257,9 @@ class _AnaEkranState extends State<AnaEkran> {
     );
   }
 
-  // --- SEKME 1: HARİTA EKRANI ---
   Widget _buildHaritaSekmesi() {
     return Column(
       children: [
-        // Üst Bar: Dosya Yükle & Toplam Taranan & Konum Düzelt
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: Row(
@@ -290,3 +276,86 @@ class _AnaEkranState extends State<AnaEkran> {
                   IconButton(
                     tooltip: "Konum -1",
                     icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: () => setState(() => _aktifPanelIndex = (_aktifPanelIndex - 1).clamp(0, 999)),
+                  ),
+                  IconButton(
+                    tooltip: "Konum +1",
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: () => setState(() => _aktifPanelIndex++),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Text(
+          "İpucu: Başlangıç paneline 2 sn basılı tutup sağa/sola kaydırarak robot yönünü seçin.",
+          style: TextStyle(fontSize: 11, color: Colors.black54),
+        ),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade400)),
+            child: _proje == null
+ix))
+: const Center(child: Text("Termal veri bekleniyor...")),
+),
+const SizedBox(height: 20),
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+children: [
+ElevatedButton.icon(
+style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+onPressed: () => _channel?.sink.add("CMD:START"),
+icon: const Icon(Icons.play_arrow),
+label: const Text("BAŞLAT"),
+),
+ElevatedButton.icon(
+style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+onPressed: () => _channel?.sink.add("CMD:STOP"),
+icon: const Icon(Icons.stop),
+label: const Text("ACİL DUR"),
+),
+],
+),
+],
+),
+);
+}
+Widget _buildBaglantiSekmesi() {
+return Center(
+child: Column(
+mainAxisAlignment: MainAxisAlignment.center,
+children: [
+Icon(_bagli ? Icons.wifi : Icons.wifi_off, size: 64, color: _bagli ? Colors.green : Colors.red),
+const SizedBox(height: 12),
+Text(_bagli ? "Robota Bağlı (192.168.4.1)" : "Bağlantı Yok", style: const TextStyle(fontSize: 18)),
+const SizedBox(height: 20),
+ElevatedButton(onPressed: _robotaBaglan, child: const Text("CIM_ENERJI_ROBOT Ağına Bağlan")),
+],
+),
+);
+}
+}
+class ThermalImagePainter extends CustomPainter {
+final List matrix;
+ThermalImagePainter(this.matrix);
+@override
+void paint(Canvas canvas, Size size) {
+if (matrix.length < 3072) return;
+double minT = matrix.reduce((a, b) => a < b ? a : b);
+double maxT = matrix.reduce((a, b) => a > b ? a : b);
+if (maxT - minT < 1.0) maxT = minT + 1.0;
+double cellW = size.width / 128.0;
+double cellH = size.height / 24.0;
+final paint = Paint();
+for (int y = 0; y < 24; y++) {
+for (int x = 0; x < 128; x++) {
+paint.color = ThermalPacket.tempToColor(matrix[y * 128 + x], minT, maxT);
+canvas.drawRect(Rect.fromLTWH(x * cellW, y * cellH, cellW + 0.5, cellH + 0.5), paint);
+}
+}
+}
+@override
+bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
