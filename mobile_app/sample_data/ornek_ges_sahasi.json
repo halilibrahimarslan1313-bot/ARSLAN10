@@ -1,0 +1,21 @@
+{
+  "projeAdi": "Cim Enerji - 50 Binlik GES Sahasi",
+  "tarih": "2026-12-28",
+  "masalar": [
+    {
+      "masaNo": 1,
+      "siralar": [
+        { "siraNo": 1, "panelSayisi": 20 },
+        { "siraNo": 2, "panelSayisi": 20 }
+      ]
+    },
+    {
+      "masaNo": 2,
+      "siralar": [
+        { "siraNo": 1, "panelSayisi": 50 },
+        { "siraNo": 2, "panelSayisi": 10 },
+        { "siraNo": 3, "panelSayisi": 25 }
+      ]
+    }
+  ]
+}
