@@ -1,0 +1,11 @@
+# PlatformIO / C++
+.pio/
+.vscode/
+*.bin
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+*.apk
+*.ipa
